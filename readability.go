@@ -130,6 +130,19 @@ func (e *articleExtractor) ExtractFromHTML(html string, options *ExtractionOptio
 		var article *Article
 		var err error
 
+		// a panic in this goroutine can't be recovered by the caller,
+		// so turn it into an error instead of crashing the process
+		defer func() {
+			if rec := recover(); rec != nil {
+				article = nil
+				err = fmt.Errorf("extraction panic: %v", rec)
+				resultCh <- struct {
+					article *Article
+					err     error
+				}{article, err}
+			}
+		}()
+
 		// Use pure Go implementation
 		article, err = e.extractUsingPureGo(html, options)
 

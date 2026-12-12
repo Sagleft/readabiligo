@@ -671,7 +671,8 @@ func (r *Readability) headerDuplicatesTitle(node *goquery.Selection) bool {
 // This is needed because in some cases, the clean function in prepArticle might not 
 // have removed footer elements, especially if grabArticle returned the body element
 func (r *Readability) finalCleanupFooters(article *goquery.Selection) {
-	if article.Get(0) == nil {
+	// goquery Get(0) panics on an empty selection, so check the length first
+	if article == nil || article.Length() == 0 || article.Get(0) == nil {
 		return
 	}
 	
